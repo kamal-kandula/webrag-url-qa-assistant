@@ -29,8 +29,21 @@ def validate_records(records: Any) -> list[str]:
         url = row.get("url")
         if url is not None:
             parsed = urlparse(url) if isinstance(url, str) else None
-            if parsed is None or parsed.scheme not in {"http", "https"} or not parsed.netloc:
-                errors.append(f"record[{index}].url must be an absolute HTTP or HTTPS URL")
+            valid_url = False
+            if parsed is not None:
+                try:
+                    port = parsed.port
+                    valid_url = (
+                        parsed.scheme.casefold() in {"http", "https"}
+                        and bool(parsed.hostname)
+                        and parsed.username is None
+                        and parsed.password is None
+                        and (port is None or 1 <= port <= 65535)
+                    )
+                except ValueError:
+                    valid_url = False
+            if not valid_url:
+                errors.append(f"record[{index}].url must be a valid absolute HTTP or HTTPS URL without embedded credentials")
     return errors
 
 

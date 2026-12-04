@@ -38,3 +38,15 @@ def test_rejects_duplicate_source_ids():
 def test_question_must_be_text():
     with pytest.raises(ValueError):
         core.analyze([], None)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://user:pass@example.com/private",
+        "https://example.com:invalid/path",
+        "https:///missing-host",
+    ],
+)
+def test_rejects_malformed_or_credential_bearing_urls(url):
+    assert core.validate_records([{"url": url, "text": "sample content"}])
